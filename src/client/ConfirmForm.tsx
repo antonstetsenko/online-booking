@@ -7,12 +7,13 @@ export const phoneField: TextFieldProps = {
   label: 'Телефон',
   type: 'tel',
   autoComplete: 'tel',
-  placeholder: '+7 999 123-45-67',
+  placeholder: '+7 000 123-45-67',
 };
 export const contactFields: TextFieldProps[] = [
   { name: 'firstName', label: 'Имя', autoComplete: 'given-name' },
   { name: 'lastName', label: 'Фамилия', autoComplete: 'family-name' },
-  phoneField,
+  // Код у всех один, поэтому под любым номером может войти кто угодно.
+  { ...phoneField, hint: 'Сервис тестовый: имя и номер лучше выдумать.' },
 ];
 
 /** Первая ошибка каждого поля: { phone: 'Проверьте номер телефона' }. */

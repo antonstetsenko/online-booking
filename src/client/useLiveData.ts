@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 export function useLiveData<T>(initial: T, load: () => Promise<T>) {
   const [data, setData] = useState(initial);
   useEffect(() => {
-    const timer = setInterval(() => void load().then(setData, () => {}), 3000);
+    const timer = setInterval(() => {
+      // Забытая в фоне вкладка не должна держать сервер и базу включёнными.
+      if (!document.hidden) void load().then(setData, () => {});
+    }, 3000);
     return () => clearInterval(timer);
   }, [load]);
   return data;
