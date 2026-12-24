@@ -5,16 +5,19 @@ import { DEFAULT_SCHEDULE, type Schedule } from '../src/shared/schedule.ts';
 import { createApp } from '../src/server/app.ts';
 import { openDatabase } from '../src/server/db/index.ts';
 
-/** Приложение с отдельной пустой базой. Соединений хватает, чтобы 20 запросов шли действительно разом. */
-export async function startTestApp() {
+export async function createEmptyDatabase() {
   const server = inject('postgresUrl');
   const name = `test_${randomUUID().replaceAll('-', '')}`;
   const client = new pg.Client({ connectionString: `${server}/postgres` });
   await client.connect();
   await client.query(`create database ${name}`);
   await client.end();
+  return `${server}/${name}`;
+}
 
-  const { db, close } = await openDatabase(`${server}/${name}`, 25);
+/** Приложение с отдельной пустой базой. Соединений хватает, чтобы 20 запросов шли действительно разом. */
+export async function startTestApp() {
+  const { db, close } = await openDatabase(await createEmptyDatabase(), 25);
   return { db, close, app: createApp({ db, publicUrl: 'https://booking.example' }) };
 }
 
