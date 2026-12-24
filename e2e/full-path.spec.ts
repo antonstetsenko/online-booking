@@ -115,3 +115,15 @@ test('демо-студия открывается с главной', async ({ 
   await expect(page.getByRole('heading', { name: 'Демо-студия йоги' })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/12-demo.png', fullPage: true });
 });
+
+test('у ссылок есть превью для мессенджеров', async ({ page }) => {
+  const tag = (property: string) => page.locator(`meta[property="og:${property}"]`);
+
+  await page.goto('/');
+  await expect(tag('title')).toHaveAttribute('content', 'Запись клиентов по ссылке');
+  await page.goto('/b/demo');
+  await expect(tag('title')).toHaveAttribute('content', 'Демо-студия йоги');
+
+  const image = (await tag('image').getAttribute('content'))!;
+  expect((await page.request.get(image)).headers()['content-type']).toBe('image/png');
+});
