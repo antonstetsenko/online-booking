@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '${PORT:-3000}:3000'
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${PORT:-3000}}
+      DATABASE_URL: ${DATABASE_URL:-postgres://booking@db:5432/booking}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_DB: booking
+      # Пароля нет намеренно: порт базы не публикуется, она доступна только контейнеру app.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready --host=127.0.0.1 --username=booking
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:

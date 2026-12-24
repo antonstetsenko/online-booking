@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* Цвет показывает, в какой части сервиса находится человек: у бизнеса он один, у клиентов другой. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+}
+
+@layer base {
+  :root,
+  [data-area='business'] {
+    --accent: var(--color-indigo-600);
+    --accent-strong: var(--color-indigo-800);
+    --accent-soft: var(--color-indigo-50);
+  }
+  [data-area='client'] {
+    --accent: var(--color-teal-700);
+    --accent-strong: var(--color-teal-900);
+    --accent-soft: var(--color-teal-50);
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  a,
+  button,
+  label,
+  select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
