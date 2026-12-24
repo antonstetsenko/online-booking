@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sessions } from '../src/server/db/schema.ts';
+import { DEFAULT_SCHEDULE } from '../src/shared/schedule.ts';
 import { createStudio, newPhone, openBrowser, person, startTestApp } from './helpers.ts';
 
 let test: Awaited<ReturnType<typeof startTestApp>>;
@@ -113,6 +114,26 @@ describe('правила записи', () => {
     expect((await browser('GET', '/client/bookings')).body.bookings).toHaveLength(1);
     expect((await browser('GET', '/admin/me')).body.link).toBe(link);
     expect((await browser('GET', '/admin/bookings')).body).toMatchObject([{ phone }]);
+  });
+
+  it('клиент видит записи к разным админам, у каждой название своего бизнеса', async () => {
+    const phone = newPhone();
+    const book = async (businessName: string, slotNumber: number) => {
+      const admin = openBrowser(test.app);
+      await admin('POST', '/admin/register', { ...person(), businessName });
+      const { link } = (await admin('PUT', '/admin/schedule', DEFAULT_SCHEDULE)).body;
+      const calendar = `/calendars/${link.split('/').pop()}`;
+      const { days } = (await admin('GET', calendar)).body;
+      const { startsAt } = days.flatMap((day: any) => day.slots)[slotNumber];
+      const booking = { ...person(phone), startsAt };
+      const { body } = await openBrowser(test.app)('POST', `${calendar}/bookings`, booking);
+      return { id: body.id, title: businessName, startsAt };
+    };
+    const booked = [await book('Барбершоп «Север»', 0), await book('Студия «Юг»', 1)];
+
+    const client = openBrowser(test.app);
+    await client('POST', '/client/login', { phone, code: '0000' });
+    expect((await client('GET', '/client/bookings')).body.bookings).toMatchObject(booked);
   });
 
   it('без верного кода нет ни записи, ни входа', async () => {
